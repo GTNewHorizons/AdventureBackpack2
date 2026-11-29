@@ -95,7 +95,6 @@ public class GuiOverlay extends Gui {
                 GL11.glDisable(GL11.GL_LIGHTING);
                 GL11.glEnable(GL11.GL_BLEND);
                 GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-                this.mc.renderEngine.bindTexture(GUI_INVENTORY);
 
                 for (Iterator activeEffect = activePotionEffects.iterator(); activeEffect.hasNext(); xPos += xStep) {
                     PotionEffect potionEffect = (PotionEffect) activeEffect.next();
@@ -103,7 +102,12 @@ public class GuiOverlay extends Gui {
 
                     // yes potion should not be null here, but it sometimes does
                     // let the vanilla crash itself, no need to report this to us
-                    if (potion != null && potion.hasStatusIcon()) {
+                    if (potion == null) {
+                        continue;
+                    }
+
+                    if (potion.hasStatusIcon()) {
+                        this.mc.renderEngine.bindTexture(GUI_INVENTORY);
                         int iconIndex = potion.getStatusIconIndex();
                         this.drawTexturedModalRect(
                                 xPos,
@@ -113,6 +117,7 @@ public class GuiOverlay extends Gui {
                                 BUFF_ICON_SIZE,
                                 BUFF_ICON_SIZE);
                     }
+                    potion.renderInventoryEffect(xPos - 6, yPos - 7, potionEffect, this.mc);
                 }
                 if (LoadedMods.DASHBOARD) DashboardHud.endRender();
             }
