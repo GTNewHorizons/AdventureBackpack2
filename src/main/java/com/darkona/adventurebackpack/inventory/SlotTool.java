@@ -74,6 +74,9 @@ public class SlotTool extends SlotAdventure {
         // Better builders Wands
         if (objectName.startsWith("betterbuilderswands:wand")) return true;
 
+        // Tainted Magic
+        if (clazzName.equals("taintedmagic.common.items.tools.ItemThaumicDisassembler")) return true;
+
         // Just for extra compatibility and/or security and/or less annoyance
         for (String toolName : INVALID_TOOL_NAMES) if (itemName.contains(toolName)) return false;
 
