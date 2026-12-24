@@ -1,5 +1,7 @@
 package com.darkona.adventurebackpack.util;
 
+import java.util.Arrays;
+
 import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
@@ -8,7 +10,9 @@ import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.event.ForgeEventFactory;
 
 import com.darkona.adventurebackpack.block.TileAdventureBackpack;
 import com.darkona.adventurebackpack.init.ModBlocks;
@@ -249,25 +253,40 @@ public class CoordsUtils {
 
     public static boolean spawnSleepingBag(EntityPlayer player, World world, int meta, int cX, int cY, int cZ) {
         Block sleepingBag = ModBlocks.blockSleepingBag;
-        if (world.setBlock(cX, cY, cZ, sleepingBag, meta, 3)) {
-            world.playSoundAtEntity(player, Block.soundTypeCloth.func_150496_b(), 0.5f, 1.0f);
-            switch (meta & 3) {
-                case 0:
-                    ++cZ;
-                    break;
-                case 1:
-                    --cX;
-                    break;
-                case 2:
-                    --cZ;
-                    break;
-                case 3:
-                    ++cX;
-                    break;
-            }
-            return world.setBlock(cX, cY, cZ, sleepingBag, meta + 8, 3);
+        int headX = cX;
+        int headZ = cZ;
+        switch (meta & 3) {
+            case 0:
+                ++headZ;
+                break;
+            case 1:
+                --headX;
+                break;
+            case 2:
+                --headZ;
+                break;
+            case 3:
+                ++headX;
+                break;
         }
-        return false;
+        if (!world.canMineBlock(player, cX, cY, cZ)) return false;
+
+        BlockSnapshot foot = BlockSnapshot.getBlockSnapshot(world, cX, cY, cZ);
+        BlockSnapshot head = BlockSnapshot.getBlockSnapshot(world, headX, cY, headZ);
+        if (!world.setBlock(cX, cY, cZ, sleepingBag, meta, 2)) return false;
+
+        // same event as placing a bed, the blocks around only hear about it once it's allowed
+        if (!world.setBlock(headX, cY, headZ, sleepingBag, meta + 8, 2) || ForgeEventFactory
+                .onPlayerMultiBlockPlace(player, Arrays.asList(foot, head), ForgeDirection.UP).isCanceled()) {
+            head.restore(true, false);
+            foot.restore(true, false);
+            return false;
+        }
+        world.notifyBlockChange(cX, cY, cZ, foot.getReplacedBlock());
+        world.notifyBlockChange(headX, cY, headZ, head.getReplacedBlock());
+
+        world.playSoundAtEntity(player, Block.soundTypeCloth.func_150496_b(), 0.5f, 1.0f);
+        return true;
     }
 
     /**

@@ -37,6 +37,10 @@ public abstract class ContainerAdventure extends Container {
         this.fluidsAmount = new int[this.inventory.getTanksArray().length];
     }
 
+    public Source getSource() {
+        return source;
+    }
+
     protected void bindPlayerInventory(InventoryPlayer invPlayer, int startX, int startY) {
         for (int col = 0; col < PLAYER_INV_COLUMNS; col++) // hotbar - 9 slots
             addSlotToContainer(new Slot(invPlayer, col, (startX + 18 * col), (58 + startY)));

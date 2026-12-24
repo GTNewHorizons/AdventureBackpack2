@@ -30,6 +30,7 @@ import net.minecraft.util.Vec3;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.darkona.adventurebackpack.AdventureBackpack;
@@ -313,7 +314,8 @@ public class BlockAdventureBackpack extends BlockContainer {
         TileEntity tile = world.getTileEntity(x, y, z);
 
         if (tile instanceof TileAdventureBackpack && !world.isRemote && player != null) {
-            if ((player.isSneaking()) ? ((TileAdventureBackpack) tile).equip(world, player, x, y, z)
+            if ((player.isSneaking() && !(player instanceof FakePlayer))
+                    ? ((TileAdventureBackpack) tile).equip(world, player, x, y, z)
                     : ((TileAdventureBackpack) tile).drop(world, player, x, y, z)) {
                 return world.func_147480_a(x, y, z, false);
             }

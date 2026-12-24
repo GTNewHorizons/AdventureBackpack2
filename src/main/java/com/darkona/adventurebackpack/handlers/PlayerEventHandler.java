@@ -184,6 +184,7 @@ public class PlayerEventHandler {
         EntityPlayer player = event.entityPlayer;
 
         if (Wearing.isWearingWearable(player)) {
+            player.closeScreen();
             ItemStack pack = Wearing.getWearingWearable(player);
             BackpackProperty props = BackpackProperty.get(player);
 
