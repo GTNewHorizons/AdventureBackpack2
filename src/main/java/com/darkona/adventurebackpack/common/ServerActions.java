@@ -203,10 +203,8 @@ public class ServerActions {
             TileAdventureBackpack te = (TileAdventureBackpack) world.getTileEntity(cX, cY, cZ);
             if (!te.isSleepingBagDeployed()) {
                 int[] can = CoordsUtils.canDeploySleepingBag(world, player, cX, cY, cZ, true);
-                if (can[0] > -1) {
-                    if (te.deploySleepingBag(player, world, can[0], can[1], can[2], can[3])) {
-                        player.closeScreen();
-                    }
+                if (can[0] > -1 && te.deploySleepingBag(player, world, can[0], can[1], can[2], can[3])) {
+                    player.closeScreen();
                 } else if (!world.isRemote) {
                     player.addChatComponentMessage(
                             new ChatComponentTranslation("adventurebackpack:messages.backpack.cant.bag"));
@@ -217,15 +215,12 @@ public class ServerActions {
             player.closeScreen();
         } else if (!isTile && Wearing.isWearingBackpack(player)) {
             int[] can = CoordsUtils.canDeploySleepingBag(world, player, cX, cY, cZ, false);
-            if (can[0] > -1) {
-                InventoryBackpack inv = Wearing.getWearingBackpackInv(player);
-                if (inv.deploySleepingBag(player, world, can[0], can[1], can[2], can[3])) {
-                    Block portableBag = world.getBlock(can[1], can[2], can[3]);
-                    if (portableBag instanceof BlockSleepingBag) {
-                        inv.getExtendedProperties().setBoolean(Constants.TAG_SLEEPING_IN_BAG, true);
-                        ((BlockSleepingBag) portableBag)
-                                .onPortableBlockActivated(world, player, can[1], can[2], can[3]);
-                    }
+            InventoryBackpack inv = Wearing.getWearingBackpackInv(player);
+            if (can[0] > -1 && inv.deploySleepingBag(player, world, can[0], can[1], can[2], can[3])) {
+                Block portableBag = world.getBlock(can[1], can[2], can[3]);
+                if (portableBag instanceof BlockSleepingBag) {
+                    inv.getExtendedProperties().setBoolean(Constants.TAG_SLEEPING_IN_BAG, true);
+                    ((BlockSleepingBag) portableBag).onPortableBlockActivated(world, player, can[1], can[2], can[3]);
                 }
             } else if (!world.isRemote) {
                 player.addChatComponentMessage(

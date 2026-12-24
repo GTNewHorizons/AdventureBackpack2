@@ -1,9 +1,13 @@
 package com.darkona.adventurebackpack.network;
 
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.util.MathHelper;
 
+import com.darkona.adventurebackpack.block.TileAdventureBackpack;
+import com.darkona.adventurebackpack.common.Constants.Source;
 import com.darkona.adventurebackpack.common.ServerActions;
 import com.darkona.adventurebackpack.config.ConfigHandler;
+import com.darkona.adventurebackpack.inventory.ContainerBackpack;
 
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
@@ -18,10 +22,19 @@ public class SleepingBagPacket implements IMessageHandler<SleepingBagPacket.Slee
             EntityPlayerMP player = ctx.getServerHandler().playerEntity;
 
             if (player == null || player.isDead) return null;
+            if (!(player.openContainer instanceof ContainerBackpack)) return null;
 
-            if (message.isTile || ConfigHandler.portableSleepingBag) // serverside check
-            {
-                ServerActions.toggleSleepingBag(player, message.isTile, message.cX, message.cY, message.cZ);
+            ContainerBackpack container = (ContainerBackpack) player.openContainer;
+            if (container.getSource() == Source.TILE) {
+                TileAdventureBackpack te = (TileAdventureBackpack) container.getInventoryBackpack();
+                if (te.getWorldObj() != player.worldObj) return null;
+                ServerActions.toggleSleepingBag(player, true, te.xCoord, te.yCoord, te.zCoord);
+            } else if (container.getSource() == Source.WEARING && ConfigHandler.portableSleepingBag) {
+                int posX = MathHelper.floor_double(player.posX);
+                // from eye height, so standing on a slab counts as the block above it
+                int posY = MathHelper.floor_double(player.boundingBox.minY + 1.62) - 1;
+                int posZ = MathHelper.floor_double(player.posZ);
+                ServerActions.toggleSleepingBag(player, false, posX, posY, posZ);
             }
         }
         return null;
@@ -29,34 +42,12 @@ public class SleepingBagPacket implements IMessageHandler<SleepingBagPacket.Slee
 
     public static class SleepingBagMessage implements IMessage {
 
-        private boolean isTile;
-        private int cX;
-        private int cY;
-        private int cZ;
-
         public SleepingBagMessage() {}
 
-        public SleepingBagMessage(boolean isTile, int cX, int cY, int cZ) {
-            this.isTile = isTile;
-            this.cX = cX;
-            this.cY = cY;
-            this.cZ = cZ;
-        }
+        @Override
+        public void fromBytes(ByteBuf buf) {}
 
         @Override
-        public void fromBytes(ByteBuf buf) {
-            isTile = buf.readBoolean();
-            cX = buf.readInt();
-            cY = buf.readInt();
-            cZ = buf.readInt();
-        }
-
-        @Override
-        public void toBytes(ByteBuf buf) {
-            buf.writeBoolean(isTile);
-            buf.writeInt(cX);
-            buf.writeInt(cY);
-            buf.writeInt(cZ);
-        }
+        public void toBytes(ByteBuf buf) {}
     }
 }
