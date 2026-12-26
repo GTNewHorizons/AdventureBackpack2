@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.FluidTank;
 
@@ -123,16 +122,7 @@ public class GuiAdvBackpack extends GuiWithTanks {
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int button) {
         if (isBedButtonCase() && bedButton.inButton(this, mouseX, mouseY)) {
-            if (source == Source.TILE) {
-                TileAdventureBackpack te = (TileAdventureBackpack) inventory;
-                ModNetwork.net
-                        .sendToServer(new SleepingBagPacket.SleepingBagMessage(true, te.xCoord, te.yCoord, te.zCoord));
-            } else {
-                int posX = MathHelper.floor_double(player.posX);
-                int posY = MathHelper.floor_double(player.posY) - 1;
-                int posZ = MathHelper.floor_double(player.posZ);
-                ModNetwork.net.sendToServer(new SleepingBagPacket.SleepingBagMessage(false, posX, posY, posZ));
-            }
+            ModNetwork.net.sendToServer(new SleepingBagPacket.SleepingBagMessage());
         } else {
             super.mouseClicked(mouseX, mouseY, button);
         }
