@@ -323,7 +323,7 @@ public class PlayerEventHandler {
             String playerName = player.getGameProfile().getName();
             HashSet<String> boosted = player.worldObj.isRemote ? stepBoostedPlayersClient : stepBoostedPlayers;
             boolean stepBoosted = boosted.contains(playerName);
-            if (ConfigHandler.pistonBootsAutoStep && Wearing.isWearingBoots(player)) {
+            if (canAutoStep(player)) {
                 player.stepHeight = 1.001F;
                 if (!stepBoosted) {
                     boosted.add(playerName);
@@ -333,5 +333,12 @@ public class PlayerEventHandler {
                 boosted.remove(playerName);
             }
         }
+    }
+
+    private static boolean canAutoStep(EntityPlayer player) {
+        if (!ConfigHandler.pistonBootsAutoStep) return false;
+        if (!Wearing.isWearingBoots(player)) return false;
+        if (!ConfigHandler.pistonBootsSneakPreventsStep) return true;
+        return !player.isSneaking();
     }
 }
