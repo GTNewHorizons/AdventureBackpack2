@@ -75,6 +75,7 @@ public class ConfigHandler {
     public static boolean recipeMachete = true;
 
     public static boolean pistonBootsAutoStep = true;
+    public static boolean pistonBootsSneakPreventsStep = true;
     public static int pistonBootsJumpHeight = 3;
     public static int pistonBootsSprintBoost = 1;
     public static int dragonBackpackRegen = 1;
@@ -281,6 +282,11 @@ public class ConfigHandler {
         // Items.Settings
         pistonBootsAutoStep = config
                 .getBoolean("Piston Boots Auto Step", "items.settings", true, "Allow Piston Boots auto step blocks");
+        pistonBootsSneakPreventsStep = config.getBoolean(
+                "Piston Boots Sneak Prevents Step",
+                "items.settings",
+                true,
+                "Prevent Piston Boots auto step while sneaking");
         pistonBootsJumpHeight = config
                 .getInt("Piston Boots Jump Height", "items.settings", 3, 1, 8, "Piston Boots jump height in blocks");
         pistonBootsSprintBoost = config
