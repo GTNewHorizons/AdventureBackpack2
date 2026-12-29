@@ -217,16 +217,22 @@ public class InventoryBackpack extends InventoryAdventure implements IInventoryB
     public boolean deploySleepingBag(EntityPlayer player, World world, int meta, int cX, int cY, int cZ) {
         if (world.isRemote) return false;
 
+        // one that got broken could have been in the new one's spot
+        if (sleepingBagDeployed
+                && world.getBlock(sleepingBagX, sleepingBagY, sleepingBagZ) != ModBlocks.blockSleepingBag) {
+            sleepingBagDeployed = false;
+        }
+
+        // the old one stays if the new one can't be placed
+        if (!CoordsUtils.spawnSleepingBag(player, world, meta, cX, cY, cZ)) return false;
         if (sleepingBagDeployed) removeSleepingBag(world);
 
-        sleepingBagDeployed = CoordsUtils.spawnSleepingBag(player, world, meta, cX, cY, cZ);
-        if (sleepingBagDeployed) {
-            sleepingBagX = cX;
-            sleepingBagY = cY;
-            sleepingBagZ = cZ;
-            markDirty();
-        }
-        return sleepingBagDeployed;
+        sleepingBagDeployed = true;
+        sleepingBagX = cX;
+        sleepingBagY = cY;
+        sleepingBagZ = cZ;
+        markDirty();
+        return true;
     }
 
     public void removeSleepingBag(World world) {

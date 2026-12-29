@@ -164,6 +164,9 @@ public class PlayerEventHandler {
                 }
 
                 if (Wearing.isWearingWearable(player)) {
+                    // has to be before the drops are collected, an item falling out of the screen would clear them
+                    player.closeScreen();
+
                     if (Wearing.isWearingTheRightBackpack(player, BackpackTypes.CREEPER)) {
                         player.worldObj.createExplosion(player, player.posX, player.posY, player.posZ, 4.0F, false);
                     }
